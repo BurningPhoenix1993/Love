@@ -2,7 +2,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="Anusha Vardhan",
+    page_title="Anusha Vardhan 💖",
     page_icon="💖",
     layout="wide",
 )
@@ -10,9 +10,8 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        html, body, .stApp {
-            background: #030207 !important;
-            margin: 0;
+        .stApp {
+            background: #000000;
         }
         header, footer, #MainMenu {
             visibility: hidden;
@@ -38,55 +37,46 @@ components.html(
                 width: 100%;
                 height: 100%;
                 overflow: hidden;
-                background: #030207;
+                background: #000;
             }
             canvas {
                 display: block;
                 width: 100%;
                 height: 100vh;
+                background: #000;
             }
         </style>
     </head>
     <body>
-        <canvas id="scene"></canvas>
+        <canvas id="loveCanvas"></canvas>
 
         <script>
-            const canvas = document.getElementById("scene");
+            const canvas = document.getElementById("loveCanvas");
             const ctx = canvas.getContext("2d");
 
-            let w = 0;
-            let h = 0;
+            let width = 0;
+            let height = 0;
             let dpr = 1;
-            let startTime = performance.now();
 
-            function resize() {
+            function resizeCanvas() {
                 dpr = Math.min(window.devicePixelRatio || 1, 2);
-                w = window.innerWidth;
-                h = window.innerHeight;
-                canvas.width = w * dpr;
-                canvas.height = h * dpr;
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
 
-            window.addEventListener("resize", resize);
-            resize();
+            window.addEventListener("resize", resizeCanvas);
+            resizeCanvas();
 
-            // Background specks and softly glowing particles
-            const dust = Array.from({ length: 115 }, () => ({
-                x: Math.random(),
-                y: Math.random(),
-                r: Math.random() * 1.5 + 0.25,
-                speed: Math.random() * 0.000035 + 0.000008,
-                drift: Math.random() * 0.00015 + 0.00003,
-                phase: Math.random() * Math.PI * 2
-            }));
-
-            function heartPath(cx, cy, scale) {
+            function makeHeartPath(cx, cy, scale) {
                 const path = new Path2D();
-                const steps = 400;
+                const points = 360;
 
-                for (let i = 0; i <= steps; i++) {
-                    const t = (i / steps) * Math.PI * 2;
+                for (let i = 0; i <= points; i++) {
+                    const t = (i / points) * Math.PI * 2;
+
                     const x = 16 * Math.pow(Math.sin(t), 3);
                     const y =
                         13 * Math.cos(t)
@@ -97,150 +87,111 @@ components.html(
                     const px = cx + x * scale;
                     const py = cy - y * scale;
 
-                    if (i === 0) path.moveTo(px, py);
-                    else path.lineTo(px, py);
+                    if (i === 0) {
+                        path.moveTo(px, py);
+                    } else {
+                        path.lineTo(px, py);
+                    }
                 }
 
                 path.closePath();
                 return path;
             }
 
-            function draw(now) {
-                const time = (now - startTime) / 1000;
-                const reducedMotion = window.matchMedia(
-                    "(prefers-reduced-motion: reduce)"
-                ).matches;
-                const motion = reducedMotion ? 0.25 : 1;
+            const stars = Array.from({ length: 85 }, () => ({
+                x: Math.random(),
+                y: Math.random(),
+                size: Math.random() * 1.8 + 0.4,
+                phase: Math.random() * Math.PI * 2
+            }));
 
-                ctx.clearRect(0, 0, w, h);
+            function draw(time) {
+                const t = time * 0.001;
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = "#000";
+                ctx.fillRect(0, 0, width, height);
 
-                // Deep black background with a gentle colored atmosphere
-                const bg = ctx.createRadialGradient(
-                    w * 0.5, h * 0.48, 10,
-                    w * 0.5, h * 0.48, Math.max(w, h) * 0.72
-                );
-                bg.addColorStop(0, "#100817");
-                bg.addColorStop(0.52, "#07040d");
-                bg.addColorStop(1, "#020105");
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, w, h);
-
-                // Fine floating particles
-                for (const p of dust) {
-                    p.y -= p.speed * motion;
-                    p.x += Math.sin(time * 0.35 + p.phase) * p.drift * motion;
-
-                    if (p.y < -0.02) {
-                        p.y = 1.02;
-                        p.x = Math.random();
-                    }
-                    if (p.x < 0) p.x = 1;
-                    if (p.x > 1) p.x = 0;
-
-                    const twinkle = 0.18 + 0.55 *
-                        (0.5 + 0.5 * Math.sin(time * 1.5 + p.phase));
-
+                // Twinkling background stars
+                for (const star of stars) {
+                    const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.7 + star.phase));
                     ctx.beginPath();
-                    ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 220, 247, ${twinkle})`;
+                    ctx.arc(star.x * width, star.y * height, star.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
                     ctx.fill();
                 }
 
-                // Quiet heading
+                // Heading
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.font = `500 ${Math.max(11, Math.min(15, w * 0.025))}px Arial, sans-serif`;
-                ctx.letterSpacing = "4px";
-                ctx.fillStyle = "rgba(255, 224, 248, 0.78)";
-                ctx.fillText("A NAME WRITTEN IN EVERY BEAT", w / 2, h * 0.085);
-                ctx.letterSpacing = "0px";
+                ctx.font = `700 ${Math.max(20, Math.min(34, width * 0.055))}px Arial, sans-serif`;
+                ctx.shadowColor = "#ff4fd8";
+                ctx.shadowBlur = 20;
+                ctx.fillStyle = "#fff";
+                ctx.fillText("MADE WITH LOVE", width / 2, height * 0.085);
+                ctx.shadowBlur = 0;
 
-                // Heart dimensions and gentle heartbeat
-                const beat = 1 + 0.014 * Math.sin(time * 2.2 * motion);
-                const scale = Math.min(w * 0.76 / 32, h * 0.61 / 30) * beat;
-                const cx = w / 2;
-                const cy = h * 0.53;
-                const heart = heartPath(cx, cy, scale);
+                const pulse = 1 + 0.025 * Math.sin(t * 2.4);
+                const scale = Math.min(width * 0.78 / 32, height * 0.63 / 30) * pulse;
+                const cx = width / 2;
+                const cy = height * 0.55;
+                const heart = makeHeartPath(cx, cy, scale);
 
-                // Soft glow behind the heart
-                ctx.save();
-                ctx.shadowColor = "rgba(255, 42, 190, 0.55)";
-                ctx.shadowBlur = Math.min(48, scale * 2.3);
-                ctx.strokeStyle = "rgba(255, 72, 205, 0.35)";
-                ctx.lineWidth = Math.max(1.5, scale * 0.12);
-                ctx.stroke(heart);
-                ctx.restore();
-
-                // Name typography, clipped precisely to the heart
+                // Colorful typography clipped to the heart
                 ctx.save();
                 ctx.clip(heart);
 
-                const fontSize = Math.max(11, Math.min(19, scale * 1.05));
-                ctx.font = `700 ${fontSize}px Arial, sans-serif`;
+                const fontSize = Math.max(12, Math.min(21, scale * 1.12));
+                ctx.font = `900 ${fontSize}px Arial, sans-serif`;
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
 
-                const name = "ANUSHA VARDHAN";
-                const spacing = ctx.measureText(name).width + fontSize * 1.25;
-                const rowGap = fontSize * 1.48;
-                const reveal = Math.min(1, time / 2.2);
+                const phrase = "ANUSHA VARDHAN";
+                const phraseWidth = ctx.measureText(phrase).width + fontSize * 1.25;
+                const rowGap = fontSize * 1.42;
 
-                for (let row = -20; row <= 20; row++) {
+                for (let row = -19; row <= 19; row++) {
                     const y = cy + row * rowGap;
-                    const stagger = (row % 2) * spacing * 0.48;
+                    const offset = (row % 2) * phraseWidth * 0.48;
 
-                    for (let x = cx - w; x <= cx + w; x += spacing) {
-                        const textX = x + stagger;
-                        const hue = (time * 23 + row * 8 + (textX / w) * 70) % 360;
-                        const shimmer = 0.78 + 0.22 *
-                            Math.sin(time * 1.5 - row * 0.23 + textX * 0.006);
+                    for (
+                        let x = cx - width;
+                        x <= cx + width;
+                        x += phraseWidth
+                    ) {
+                        const textX = x + offset;
+                        const hue = (t * 65 + row * 13 + (textX / width) * 90) % 360;
 
-                        ctx.globalAlpha = reveal * shimmer;
-                        ctx.fillStyle = `hsl(${hue}, 90%, 69%)`;
-                        ctx.shadowColor = `hsla(${hue}, 100%, 65%, 0.7)`;
-                        ctx.shadowBlur = 7;
-                        ctx.fillText(name, textX, y);
+                        ctx.fillStyle = `hsl(${hue}, 100%, 66%)`;
+                        ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+                        ctx.shadowBlur = 11;
+                        ctx.fillText(phrase, textX, y);
                     }
                 }
 
-                // A slow, soft light sweep across the heart
-                const sweepX = cx - scale * 20 + ((time * 25 * motion) % (scale * 40));
-                const sweep = ctx.createLinearGradient(
-                    sweepX - scale * 3, cy,
-                    sweepX + scale * 3, cy
-                );
-                sweep.addColorStop(0, "rgba(255,255,255,0)");
-                sweep.addColorStop(0.5, "rgba(255,240,255,0.12)");
-                sweep.addColorStop(1, "rgba(255,255,255,0)");
-                ctx.globalAlpha = 1;
-                ctx.fillStyle = sweep;
-                ctx.fillRect(cx - scale * 20, cy - scale * 19, scale * 40, scale * 38);
                 ctx.restore();
 
-                // Fine luminous outline
+                // Glowing heart outline
                 ctx.save();
-                const outlineHue = (time * 24) % 360;
-                ctx.strokeStyle = `hsla(${outlineHue}, 95%, 78%, 0.8)`;
-                ctx.lineWidth = Math.max(1.4, scale * 0.075);
-                ctx.shadowColor = `hsla(${outlineHue}, 100%, 65%, 0.9)`;
-                ctx.shadowBlur = 14;
+                ctx.strokeStyle = `hsl(${(t * 70) % 360}, 100%, 72%)`;
+                ctx.lineWidth = Math.max(2, scale * 0.12);
+                ctx.shadowColor = "#ff38c7";
+                ctx.shadowBlur = 28;
                 ctx.stroke(heart);
                 ctx.restore();
 
-                // Small, slow-moving glints orbit outside the heart
-                for (let i = 0; i < 9; i++) {
-                    const angle = time * 0.18 * motion + i * (Math.PI * 2 / 9);
-                    const radius = Math.min(w, h) * 0.39;
+                // Small floating sparkles around the heart
+                for (let i = 0; i < 12; i++) {
+                    const angle = t * 0.55 + i * (Math.PI * 2 / 12);
+                    const radius = Math.min(width, height) * 0.39;
                     const x = cx + Math.cos(angle) * radius;
-                    const y = cy + Math.sin(angle) * radius * 0.64;
-                    const hue = (time * 20 + i * 38) % 360;
-                    const alpha = 0.45 + 0.4 * Math.sin(time * 1.8 + i);
+                    const y = cy + Math.sin(angle) * radius * 0.72;
+                    const hue = (t * 80 + i * 30) % 360;
 
                     ctx.beginPath();
-                    ctx.arc(x, y, 1.2 + Math.max(0, alpha), 0, Math.PI * 2);
-                    ctx.fillStyle = `hsla(${hue}, 100%, 82%, ${alpha})`;
-                    ctx.shadowColor = `hsla(${hue}, 100%, 70%, 0.8)`;
-                    ctx.shadowBlur = 12;
+                    ctx.arc(x, y, 2 + 1.5 * Math.sin(t * 3 + i), 0, Math.PI * 2);
+                    ctx.fillStyle = `hsl(${hue}, 100%, 75%)`;
+                    ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+                    ctx.shadowBlur = 15;
                     ctx.fill();
                     ctx.shadowBlur = 0;
                 }
