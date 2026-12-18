@@ -1,25 +1,14 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(
-    page_title="Anusha Vardhan 💖",
-    page_icon="💖",
-    layout="wide",
-)
+st.set_page_config(page_title="Anusha Vardhan", page_icon="💖", layout="wide")
 
 st.markdown(
     """
     <style>
-        .stApp {
-            background: #000000;
-        }
-        header, footer, #MainMenu {
-            visibility: hidden;
-        }
-        .block-container {
-            padding: 0 !important;
-            max-width: 100% !important;
-        }
+        html, body, .stApp { background: #030207 !important; margin: 0; }
+        header, footer, #MainMenu { visibility: hidden; }
+        .block-container { padding: 0 !important; max-width: 100% !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -32,175 +21,198 @@ components.html(
     <head>
         <style>
             html, body {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                height: 100%;
-                overflow: hidden;
-                background: #000;
+                margin: 0; padding: 0; width: 100%; height: 100%;
+                overflow: hidden; background: #030207;
             }
-            canvas {
-                display: block;
-                width: 100%;
-                height: 100vh;
-                background: #000;
-            }
+            canvas { display: block; width: 100%; height: 100vh; }
         </style>
     </head>
     <body>
-        <canvas id="loveCanvas"></canvas>
+    <canvas id="scene"></canvas>
+    <script>
+        const canvas = document.getElementById("scene");
+        const ctx = canvas.getContext("2d");
+        let w, h, dpr;
+        const started = performance.now();
 
-        <script>
-            const canvas = document.getElementById("loveCanvas");
-            const ctx = canvas.getContext("2d");
+        function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = window.innerWidth;
+            h = window.innerHeight;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resize);
+        resize();
 
-            let width = 0;
-            let height = 0;
-            let dpr = 1;
+        const poem = [
+            "Somewhere between the ordinary days,",
+            "your name became my favorite place.",
+            "Not because you asked the stars to shine,",
+            "but your kindness made the world feel kind.",
+            "If love is made of little things,",
+            "of patient words and joy they bring,",
+            "then this is what I hope you know:",
+            "I wish you happiness, wherever you go.",
+            "And if our paths should intertwine,",
+            "I'd walk beside you, one day at a time."
+        ];
 
-            function resizeCanvas() {
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
-                width = window.innerWidth;
-                height = window.innerHeight;
-                canvas.width = width * dpr;
-                canvas.height = height * dpr;
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const dust = Array.from({ length: 110 }, () => ({
+            x: Math.random(), y: Math.random(),
+            r: Math.random() * 1.4 + 0.3,
+            speed: Math.random() * 0.000025 + 0.000008,
+            drift: Math.random() * 0.00012 + 0.00002,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        function heartPath(cx, cy, scale) {
+            const path = new Path2D();
+            for (let i = 0; i <= 400; i++) {
+                const t = (i / 400) * Math.PI * 2;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2*t)
+                         - 2 * Math.cos(3*t) - Math.cos(4*t);
+                const px = cx + x * scale;
+                const py = cy - y * scale;
+                if (i === 0) path.moveTo(px, py);
+                else path.lineTo(px, py);
+            }
+            path.closePath();
+            return path;
+        }
+
+        function draw(now) {
+            const time = (now - started) / 1000;
+            const reduced = window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches;
+            const motion = reduced ? 0.25 : 1;
+
+            const bg = ctx.createRadialGradient(
+                w * 0.5, h * 0.48, 10, w * 0.5, h * 0.48,
+                Math.max(w, h) * 0.72
+            );
+            bg.addColorStop(0, "#16091b");
+            bg.addColorStop(0.55, "#08040d");
+            bg.addColorStop(1, "#020105");
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            // Slow drifting points of light
+            for (const p of dust) {
+                p.y -= p.speed * motion;
+                p.x += Math.sin(time * 0.4 + p.phase) * p.drift * motion;
+                if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+                const glow = 0.18 + 0.48 *
+                    (0.5 + 0.5 * Math.sin(time * 1.4 + p.phase));
+                ctx.beginPath();
+                ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,225,249,${glow})`;
+                ctx.fill();
             }
 
-            window.addEventListener("resize", resizeCanvas);
-            resizeCanvas();
+            // Gentle heading
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `500 ${Math.max(11, Math.min(15, w * 0.025))}px Arial`;
+            ctx.fillStyle = "rgba(255,225,248,0.72)";
+            ctx.fillText("A LITTLE POEM, JUST FOR YOU", w / 2, h * 0.08);
 
-            function makeHeartPath(cx, cy, scale) {
-                const path = new Path2D();
-                const points = 360;
+            // Heart made from the name
+            const beat = 1 + 0.012 * Math.sin(time * 2.1 * motion);
+            const scale = Math.min(w * 0.76 / 32, h * 0.61 / 30) * beat;
+            const cx = w / 2;
+            const cy = h * 0.53;
+            const heart = heartPath(cx, cy, scale);
 
-                for (let i = 0; i <= points; i++) {
-                    const t = (i / points) * Math.PI * 2;
+            ctx.save();
+            ctx.strokeStyle = "rgba(255,70,200,0.55)";
+            ctx.lineWidth = Math.max(2, scale * 0.13);
+            ctx.shadowColor = "#ff38c7";
+            ctx.shadowBlur = 28;
+            ctx.stroke(heart);
+            ctx.restore();
 
-                    const x = 16 * Math.pow(Math.sin(t), 3);
-                    const y =
-                        13 * Math.cos(t)
-                        - 5 * Math.cos(2 * t)
-                        - 2 * Math.cos(3 * t)
-                        - Math.cos(4 * t);
+            // Repeated name, softly glowing within the heart
+            ctx.save();
+            ctx.clip(heart);
+            const nameSize = Math.max(11, Math.min(18, scale * 1.02));
+            ctx.font = `700 ${nameSize}px Arial`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const name = "ANUSHA VARDHAN";
+            const step = ctx.measureText(name).width + nameSize * 1.3;
 
-                    const px = cx + x * scale;
-                    const py = cy - y * scale;
-
-                    if (i === 0) {
-                        path.moveTo(px, py);
-                    } else {
-                        path.lineTo(px, py);
-                    }
+            for (let row = -20; row <= 20; row++) {
+                const y = cy + row * nameSize * 1.5;
+                const offset = (row % 2) * step * 0.48;
+                for (let x = cx - w; x <= cx + w; x += step) {
+                    const hue = (time * 20 + row * 9 + x / w * 75) % 360;
+                    ctx.globalAlpha = 0.34 + 0.12 *
+                        Math.sin(time * 1.2 + row * 0.3);
+                    ctx.fillStyle = `hsl(${hue},90%,70%)`;
+                    ctx.shadowColor = `hsl(${hue},100%,65%)`;
+                    ctx.shadowBlur = 7;
+                    ctx.fillText(name, x + offset, y);
                 }
-
-                path.closePath();
-                return path;
             }
+            ctx.restore();
 
-            const stars = Array.from({ length: 85 }, () => ({
-                x: Math.random(),
-                y: Math.random(),
-                size: Math.random() * 1.8 + 0.4,
-                phase: Math.random() * Math.PI * 2
-            }));
+            // Moving poem: each line arrives gently, then drifts upward
+            const lineDuration = 2.7;
+            const pause = 4;
+            const poemDuration = poem.length * lineDuration;
+            const cycle = poemDuration + pause;
+            const phase = time % cycle;
+            const active = Math.min(
+                Math.floor(phase / lineDuration), poem.length - 1
+            );
+            const progress = (phase % lineDuration) / lineDuration;
+            const endingFade = phase > poemDuration
+                ? Math.max(0, 1 - (phase - poemDuration) / pause) : 1;
 
-            function draw(time) {
-                const t = time * 0.001;
-                ctx.clearRect(0, 0, width, height);
-                ctx.fillStyle = "#000";
-                ctx.fillRect(0, 0, width, height);
+            // Dark translucent panel keeps the words easy to read
+            const panelW = Math.min(w * 0.94, 720);
+            const panelH = Math.min(h * 0.48, 310);
+            const panelY = cy - panelH / 2;
 
-                // Twinkling background stars
-                for (const star of stars) {
-                    const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.7 + star.phase));
-                    ctx.beginPath();
-                    ctx.arc(star.x * width, star.y * height, star.size, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-                    ctx.fill();
-                }
+            ctx.fillStyle = "rgba(5,2,10,0.55)";
+            ctx.beginPath();
+            ctx.roundRect(cx - panelW / 2, panelY, panelW, panelH, 20);
+            ctx.fill();
 
-                // Heading
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.font = `700 ${Math.max(20, Math.min(34, width * 0.055))}px Arial, sans-serif`;
-                ctx.shadowColor = "#ff4fd8";
-                ctx.shadowBlur = 20;
-                ctx.fillStyle = "#fff";
-                ctx.fillText("MADE WITH LOVE BY TARUN KUMAR", width / 2, height * 0.085);
-                ctx.shadowBlur = 0;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const poemFont = Math.max(14, Math.min(23, w * 0.043));
+            ctx.font = `500 ${poemFont}px Georgia, serif`;
 
-                const pulse = 1 + 0.025 * Math.sin(t * 2.4);
-                const scale = Math.min(width * 0.78 / 32, height * 0.63 / 30) * pulse;
-                const cx = width / 2;
-                const cy = height * 0.55;
-                const heart = makeHeartPath(cx, cy, scale);
+            for (let i = Math.max(0, active - 3);
+                 i <= Math.min(poem.length - 1, active + 1); i++) {
+                const distance = i - active;
+                const lineProgress = distance === 0 ? progress : 1;
+                const alpha = Math.max(0, 1 - Math.abs(distance) * 0.27)
+                            * endingFade
+                            * Math.min(1, lineProgress * 3);
+                const y = cy + distance * (poemFont * 1.65)
+                        - Math.min(progress, 1) * 10;
 
-                // Colorful typography clipped to the heart
-                ctx.save();
-                ctx.clip(heart);
-
-                const fontSize = Math.max(12, Math.min(21, scale * 1.12));
-                ctx.font = `900 ${fontSize}px Arial, sans-serif`;
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-
-                const phrase = "ANUSHA VARDHAN";
-                const phraseWidth = ctx.measureText(phrase).width + fontSize * 1.25;
-                const rowGap = fontSize * 1.42;
-
-                for (let row = -19; row <= 19; row++) {
-                    const y = cy + row * rowGap;
-                    const offset = (row % 2) * phraseWidth * 0.48;
-
-                    for (
-                        let x = cx - width;
-                        x <= cx + width;
-                        x += phraseWidth
-                    ) {
-                        const textX = x + offset;
-                        const hue = (t * 65 + row * 13 + (textX / width) * 90) % 360;
-
-                        ctx.fillStyle = `hsl(${hue}, 100%, 66%)`;
-                        ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
-                        ctx.shadowBlur = 11;
-                        ctx.fillText(phrase, textX, y);
-                    }
-                }
-
-                ctx.restore();
-
-                // Glowing heart outline
-                ctx.save();
-                ctx.strokeStyle = `hsl(${(t * 70) % 360}, 100%, 72%)`;
-                ctx.lineWidth = Math.max(2, scale * 0.12);
-                ctx.shadowColor = "#ff38c7";
-                ctx.shadowBlur = 28;
-                ctx.stroke(heart);
-                ctx.restore();
-
-                // Small floating sparkles around the heart
-                for (let i = 0; i < 12; i++) {
-                    const angle = t * 0.55 + i * (Math.PI * 2 / 12);
-                    const radius = Math.min(width, height) * 0.39;
-                    const x = cx + Math.cos(angle) * radius;
-                    const y = cy + Math.sin(angle) * radius * 0.72;
-                    const hue = (t * 80 + i * 30) % 360;
-
-                    ctx.beginPath();
-                    ctx.arc(x, y, 2 + 1.5 * Math.sin(t * 3 + i), 0, Math.PI * 2);
-                    ctx.fillStyle = `hsl(${hue}, 100%, 75%)`;
-                    ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
-                    ctx.shadowBlur = 15;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                }
-
-                requestAnimationFrame(draw);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = distance === 0 ? "#fff0fb" : "#e6c6df";
+                ctx.shadowColor = distance === 0
+                    ? "rgba(255,75,200,0.7)" : "transparent";
+                ctx.shadowBlur = distance === 0 ? 14 : 0;
+                ctx.fillText(poem[i], cx, y, panelW - 28);
             }
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
 
             requestAnimationFrame(draw);
-        </script>
+        }
+
+        requestAnimationFrame(draw);
+    </script>
     </body>
     </html>
     """,
