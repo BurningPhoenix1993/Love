@@ -127,7 +127,7 @@ components.html(
                 ctx.shadowColor = "#ff4fd8";
                 ctx.shadowBlur = 20;
                 ctx.fillStyle = "#fff";
-                ctx.fillText("MADE WITH LOVE", width / 2, height * 0.085);
+                ctx.fillText("MADE WITH LOVE BY TARUN KUMAR", width / 2, height * 0.085);
                 ctx.shadowBlur = 0;
 
                 const pulse = 1 + 0.025 * Math.sin(t * 2.4);
