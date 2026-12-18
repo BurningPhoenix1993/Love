@@ -266,7 +266,7 @@ components.html(
                 const offset = (time * 22) % (textWidth + gap);
                 const lineY = Math.min(
                     h - 28,
-                    Math.max(cy + scale * 18.5, h * 0.94)
+                    Math.max(cy + scale * 28, h * 18.5)
                 );
 
                 ctx.fillStyle = "rgba(255, 220, 245, 0.9)";
