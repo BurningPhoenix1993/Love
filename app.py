@@ -162,7 +162,7 @@ components.html(
                 const beat = 1 + 0.014 * Math.sin(time * 2.2 * motion);
                 const scale = Math.min(w * 0.76 / 32, h * 0.61 / 30) * beat;
                 const cx = w / 2;
-                const cy = h * 0.48;
+                const cy = h * 0.45;
                 const heart = heartPath(cx, cy, scale);
 
                 // Soft glow behind the heart
