@@ -155,7 +155,7 @@ components.html(
                 ctx.font = `500 ${Math.max(11, Math.min(15, w * 0.025))}px Arial, sans-serif`;
                 ctx.letterSpacing = "4px";
                 ctx.fillStyle = "rgba(255, 224, 248, 0.78)";
-                ctx.fillText("A NAME WRITTEN IN EVERY BEAT", w / 2, h * 0.085);
+                ctx.fillText("CREATED BY TARUN KUMAR", w / 2, h * 0.085);
                 ctx.letterSpacing = "0px";
 
                 // Heart dimensions and gentle heartbeat
@@ -256,7 +256,7 @@ components.html(
                 ctx.save();
 
                 const message =
-                    "Anusha, your kindness makes every ordinary moment feel beautiful.";
+                    "Anusha, I can’t imagine my life without you. I want you in every breath I take";
                 ctx.font = `italic ${Math.max(13, Math.min(17, w * 0.035))}px Georgia, serif`;
                 ctx.textAlign = "left";
                 ctx.textBaseline = "middle";
